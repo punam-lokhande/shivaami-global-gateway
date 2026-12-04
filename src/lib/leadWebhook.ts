@@ -12,6 +12,7 @@ export interface LeadPayload {
   phone?: string;
   jobTitle: string;
   country: string;
+  learned_from: string[];
   industry: string;
   region: string;
   fte: number;

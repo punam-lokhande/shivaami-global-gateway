@@ -1,3 +1,5 @@
+import HearAboutUsField, { useHearAboutUs } from '@/components/HearAboutUsField';
+import { appendLearnedFrom } from '@/lib/hearAboutUs';
 import { useRef, useState, useEffect } from 'react';
 import { Phone, MapPin, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -124,6 +126,8 @@ const footerLinks = {
 export default function Footer() {
   const ref = useRef(null);
   const [email, setEmail] = useState('');
+  const hearAboutUs = useHearAboutUs();
+  const transportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const script1 = document.createElement('script');
@@ -166,12 +170,14 @@ export default function Footer() {
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
-    const zohoEmailInput = document.getElementById('EMBED_FORM_EMAIL_LABEL') as HTMLInputElement;
+    if (!hearAboutUs.validate()) return;
+    const zohoEmailInput = transportRef.current?.querySelector<HTMLInputElement>('[name="CONTACT_EMAIL"]');
     // const zohoSubmitButton = document.getElementById('zcWebOptin') as HTMLInputElement;
-    const zohoForm = document.getElementById('zcampaignOptinForm') as HTMLFormElement;
+    const zohoForm = transportRef.current?.querySelector<HTMLFormElement>('form');
     if (zohoEmailInput && zohoForm) {
       zohoEmailInput.value = email;
       
+      appendLearnedFrom(zohoForm, hearAboutUs.learnedFrom);
       zohoForm.submit();
     } else {
       console.error('Zoho form elements not found.');
@@ -179,7 +185,7 @@ export default function Footer() {
   };
 
   const zohoForm = (
-    <div id="sf3z129613819e83c149fddb6f9e33b70d7b2169c82c3c7474ea5ff0d5c809aee106" data-type="signupform" style={{ opacity: 1, display: 'none' }}>
+    <div ref={transportRef} id="sf3z129613819e83c149fddb6f9e33b70d7b2169c82c3c7474ea5ff0d5c809aee106" data-type="signupform" style={{ opacity: 1, display: 'none' }}>
       <div id="customForm">
         <div className="quick_form_29_css" style={{ width: '300px', zIndex: 2, fontFamily: 'Arial', border: '1px none rgb(206, 206, 206)', backgroundColor: 'rgb(255, 255, 255)', backgroundPosition: '0px 100%', backgroundRepeat: 'no-repeat', overflow: 'hidden' }} data-name="SIGNUP_BODY">
           <div style={{ textAlign: 'center' }}>
@@ -241,7 +247,7 @@ export default function Footer() {
             <h3 className="font-display text-sm sm:text-base lg:text-xl font-bold text-foreground sm:whitespace-nowrap">
               Your Source for Cloud Insights & Industry Updates.
             </h3>
-            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto justify-center">
+            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-3 w-full sm:w-auto justify-center">
               <Input
                 type="email"
                 placeholder="Enter your email"
@@ -250,6 +256,7 @@ export default function Footer() {
                 required
                 className="bg-secondary border-border text-foreground placeholder:text-muted-foreground w-full sm:w-64"
               />
+              <HearAboutUsField field={hearAboutUs} className="w-full sm:w-72" />
               <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground whitespace-nowrap">
                 Get Newsletter
                 <ArrowRight className="ml-2 w-4 h-4" />

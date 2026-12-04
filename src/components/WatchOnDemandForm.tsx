@@ -1,3 +1,4 @@
+import HearAboutUsField, { useHearAboutUs } from '@/components/HearAboutUsField';
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +22,7 @@ interface WatchOnDemandFormProps {
 }
 
 const WatchOnDemandForm = ({ moduleName, moduleNumber, youtubeUrl, duration = "~45 minutes" }: WatchOnDemandFormProps) => {
+  const hearAboutUs = useHearAboutUs();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -33,6 +35,7 @@ const WatchOnDemandForm = ({ moduleName, moduleNumber, youtubeUrl, duration = "~
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!hearAboutUs.validate()) return;
     if (!formData.country) {
       alert("Please select your country.");
       return;
@@ -145,6 +148,8 @@ const WatchOnDemandForm = ({ moduleName, moduleNumber, youtubeUrl, duration = "~
             </Select>
           </div>
           
+          <HearAboutUsField field={hearAboutUs} />
+
           <Button 
             type="submit" 
             className="w-full bg-gradient-to-r from-[#1b9dd8] to-[#0C4594] hover:shadow-lg text-white font-semibold py-6"

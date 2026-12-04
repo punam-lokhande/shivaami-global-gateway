@@ -1,3 +1,4 @@
+import HearAboutUsField, { useHearAboutUs } from '@/components/HearAboutUsField';
 import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
@@ -72,6 +73,7 @@ declare global {
 }
 
 export default function BecomePartner() {
+  const hearAboutUs = useHearAboutUs();
   const formRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -103,6 +105,7 @@ export default function BecomePartner() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!hearAboutUs.validate()) return;
     setIsSubmitting(true);
     try {
       if (!country) {
@@ -115,7 +118,7 @@ export default function BecomePartner() {
         return;
       }
       const captchaToken = await executeCaptcha('become_partner');
-      const body = { ...formData, country, 'captcha_token': captchaToken };
+      const body = { ...formData, country, learned_from: hearAboutUs.learnedFrom, 'captcha_token': captchaToken };
 
       const response = await fetch(API_ENDPOINTS.STORE_PARTNERWTHUS_DETAILS, {
         method: 'POST',
@@ -437,6 +440,8 @@ export default function BecomePartner() {
                   className="bg-background"
                 />
               </div>
+
+              <HearAboutUsField field={hearAboutUs} className="mt-4 sm:mt-6" />
 
               <div className="mt-6 sm:mt-8">
                 <Button type="submit" size="lg" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold" disabled={isSubmitting}>

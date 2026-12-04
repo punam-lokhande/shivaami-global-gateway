@@ -1,3 +1,4 @@
+import HearAboutUsField, { useHearAboutUs } from '@/components/HearAboutUsField';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { Phone, Mail, MapPin, Send, Loader2, Calendar } from 'lucide-react';
@@ -52,8 +53,7 @@ export default function Contact() {
   const [company, setCompany] = useState('');
   const [message, setMessage] = useState('');
   const [country, setCountry] = useState('');
-  const [source, setSource] = useState('');
-  const [otherSource, setOtherSource] = useState('');
+  const hearAboutUs = useHearAboutUs();
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [isLoading, setIsLoading] = useState(false);
   const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
@@ -74,11 +74,11 @@ export default function Contact() {
     if (!phone) newErrors.phone = 'Phone number is required.';
     if (!company) newErrors.company = 'Company name is required.';
     if (!country) newErrors.country = 'Country is required.';
-    if (!source) newErrors.source = 'Please select an option.';
+    const sourceValid = hearAboutUs.validate();
     if (!message) newErrors.message = 'Message is required.';
 
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    return Object.keys(newErrors).length === 0 && sourceValid;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -96,11 +96,6 @@ export default function Contact() {
       // }
       
       const captchaToken = await executeCaptcha('contact_us');
-      const learnedFrom = source === 'Other' && otherSource.trim()
-        ? [otherSource.trim()]
-        : source
-        ? [source]
-        : [];
       const formData = {
         fullName,
         email,
@@ -109,7 +104,7 @@ export default function Contact() {
         country,
         subject: '',
         message,
-        learned_from: learnedFrom,
+        learned_from: hearAboutUs.learnedFrom,
         'captcha_token': captchaToken,
       };
 
@@ -129,8 +124,7 @@ export default function Contact() {
       setCompany('');
       setCountry('');
       setMessage('');
-      setSource('');
-      setOtherSource('');
+      hearAboutUs.reset();
       setErrors({});
       navigate('/contact-us-thankyou');
     } catch (error) {
@@ -270,34 +264,7 @@ export default function Contact() {
           )}
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1.5">
-            How did you hear about us? <span className="text-red-500">*</span>
-          </label>
-          <Select value={source} onValueChange={setSource}>
-            <SelectTrigger className={`h-11 bg-slate-50 border-slate-200 focus:bg-white focus:border-[#0C4594] w-full ${errors.source ? 'border-red-500' : ''}`}>
-              <SelectValue placeholder="Select an option" />
-            </SelectTrigger>
-            <SelectContent>
-              {['Google Search', 'Gemini / ChatGPT / Claude', 'LinkedIn', 'Referral', 'Youtube', 'Webinar/ Event/ Conference', 'Email', 'Other'].map((opt) => (
-                <SelectItem key={opt} value={opt}>
-                  {opt}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {errors.source && (
-            <p className="text-xs text-red-500 mt-1">{errors.source}</p>
-          )}
-          {source === 'Other' && (
-            <Input
-              placeholder="Please specify"
-              value={otherSource}
-              onChange={(e) => setOtherSource(e.target.value)}
-              className="h-11 mt-3 bg-slate-50 border-slate-200 focus:bg-white focus:border-[#0C4594]"
-            />
-          )}
-        </div>
+        <HearAboutUsField field={hearAboutUs} />
          {/* <ReCAPTCHA
                     ref={recaptchaRef}
                     sitekey="6LddEpcsAAAAAE_gNNaqY7cFXIeqctqXHcXPUAcU" // <-- IMPORTANT: Replace with your Site Key

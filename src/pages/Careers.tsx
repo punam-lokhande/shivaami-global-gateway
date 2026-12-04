@@ -1,3 +1,4 @@
+import HearAboutUsField, { useHearAboutUs } from '@/components/HearAboutUsField';
 import { useState, useRef, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
@@ -72,6 +73,7 @@ declare global {
 }
 
 export default function Careers() {
+  const hearAboutUs = useHearAboutUs();
   const navigate = useNavigate();
   const { toast } = useToast();
   const formRef = useRef<HTMLDivElement>(null);
@@ -134,13 +136,14 @@ export default function Careers() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!hearAboutUs.validate()) return;
     if (!validateForm()) return;
 
     setIsSubmitting(true);
 
     try {
      const captchaToken = await executeCaptcha('career_page');
-      const body = { ...formData, 'captcha_token': captchaToken };
+      const body = { ...formData, learned_from: hearAboutUs.learnedFrom, 'captcha_token': captchaToken };
 
       const response = await fetch(API_ENDPOINTS.STORE_CAREER_DETAILS, {
         method: 'POST',
@@ -414,6 +417,8 @@ export default function Careers() {
 
                 
 
+
+                <HearAboutUsField field={hearAboutUs} />
 
                 {/* Submit */}
                 <Button

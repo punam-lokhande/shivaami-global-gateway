@@ -1,3 +1,4 @@
+import HearAboutUsField, { useHearAboutUs } from '@/components/HearAboutUsField';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -42,6 +43,7 @@ const LICENSES = [
 ];
 
 const SecureSightAccessDialog = ({ open, onOpenChange }: Props) => {
+  const hearAboutUs = useHearAboutUs();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [email, setEmail] = useState('');
@@ -56,6 +58,7 @@ const SecureSightAccessDialog = ({ open, onOpenChange }: Props) => {
 
   useEffect(() => {
     if (open) {
+      hearAboutUs.reset();
       setEmail('');
       setCompanyDomain('');
       setCountry('');
@@ -73,6 +76,7 @@ const SecureSightAccessDialog = ({ open, onOpenChange }: Props) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!hearAboutUs.validate()) return;
     if (!country) {
       toast({ title: 'Please select your country', variant: 'destructive' });
       return;
@@ -92,6 +96,7 @@ const SecureSightAccessDialog = ({ open, onOpenChange }: Props) => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          learned_from: hearAboutUs.learnedFrom,
           email,
           website: companyDomain,
           country,
@@ -181,6 +186,7 @@ const SecureSightAccessDialog = ({ open, onOpenChange }: Props) => {
               </div>
             </div>
           </div>
+          <HearAboutUsField field={hearAboutUs} />
           <Button type="submit" disabled={isSubmitting} className="w-full bg-[#0C4594] hover:bg-[#1a5ab8] text-white">
             {isSubmitting ? 'Submitting...' : 'Submit'}
             <Send className="ml-2 h-4 w-4" />

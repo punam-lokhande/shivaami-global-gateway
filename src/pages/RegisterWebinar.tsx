@@ -1,3 +1,4 @@
+import HearAboutUsField, { useHearAboutUs } from '@/components/HearAboutUsField';
 import Header from "@/components/layout/Header";
 import { Helmet } from 'react-helmet-async';
 import Footer from "@/components/layout/Footer";
@@ -20,6 +21,7 @@ const WEBINAR_NAME = "Build, Scale, and Secure your Multi-agent Ecosystem";
 const WEBINAR_DATE = "Wednesday, Oct 21, 2026 · 01:00 PM – 01:45 PM EDT";
 
 const RegisterWebinar = () => {
+  const hearAboutUs = useHearAboutUs();
   const [formData, setFormData] = useState({ name: "", email: "", website: "", phone: "" });
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [isLoading, setIsLoading] = useState(false);
@@ -45,6 +47,7 @@ const RegisterWebinar = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!hearAboutUs.validate()) return;
     if (!validate()) {
       toast.error("Please fill in all required fields.");
       return;
@@ -55,6 +58,7 @@ const RegisterWebinar = () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          learned_from: hearAboutUs.learnedFrom,
           webinarname: WEBINAR_NAME,
           webinardate: WEBINAR_DATE,
           name: formData.name,
@@ -67,6 +71,7 @@ const RegisterWebinar = () => {
       await response.json();
       toast.success("Registration successful! See you at the webinar.");
       setFormData({ name: "", email: "", website: "", phone: "" });
+      hearAboutUs.reset();
       setErrors({});
     } catch (error) {
       toast.error("Failed to register. Please try again.");
@@ -396,6 +401,8 @@ const RegisterWebinar = () => {
                     />
                     {errors.phone && <p className="text-xs text-red-500">{errors.phone}</p>}
                   </div>
+
+                  <HearAboutUsField field={hearAboutUs} />
 
                   <div className="pt-2">
                     <div className="bg-[#38B6FF]/10 rounded-lg p-3 mb-4">

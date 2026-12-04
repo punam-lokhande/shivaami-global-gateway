@@ -1,3 +1,4 @@
+import HearAboutUsField, { useHearAboutUs } from '@/components/HearAboutUsField';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { z } from 'zod';
@@ -67,6 +68,7 @@ const PARTNER_BADGES = [
 ];
 
 export default function AgenticAICalculator() {
+  const hearAboutUs = useHearAboutUs();
   const { toast } = useToast();
   const [step, setStep] = useState<Step>(1);
   const [completed, setCompleted] = useState<Record<Step, boolean>>({ 1: false, 2: false, 3: false });
@@ -145,6 +147,7 @@ export default function AgenticAICalculator() {
 
   const handleDownloadPdf = () => {
     if (!metrics || !inputs) return;
+    if (!hearAboutUs.validate()) return;
 
     const parsed = contactSchema.safeParse({ fullName, workEmail, companyName, companyWebsite, phone, jobTitle, country });
     if (!parsed.success) {
@@ -164,6 +167,7 @@ export default function AgenticAICalculator() {
       void submitLead({
         timestamp: new Date().toISOString(),
         ...contact,
+        learned_from: hearAboutUs.learnedFrom,
         industry: inputs.industry,
         region: inputs.region,
         fte: inputs.fte,
@@ -182,6 +186,7 @@ export default function AgenticAICalculator() {
   };
 
   const handleReset = () => {
+    hearAboutUs.reset();
     setStep(1);
     setCompleted({ 1: false, 2: false, 3: false });
     setIndustry(''); setRegion(''); setFte(''); setRedundantSpend('');
@@ -404,6 +409,8 @@ export default function AgenticAICalculator() {
                 </SelectContent>
               </Select>
             </Field>
+
+            <HearAboutUsField field={hearAboutUs} className="md:col-span-2" />
 
             <div className="md:col-span-2 flex justify-end pt-2">
               <Button type="submit" size="lg" className="w-full md:w-auto">

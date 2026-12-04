@@ -1,3 +1,4 @@
+import HearAboutUsField, { useHearAboutUs } from '@/components/HearAboutUsField';
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -35,6 +36,7 @@ const generateCaptcha = () => {
 };
 
 const GetStartedDialog = ({ open, onOpenChange }: GetStartedDialogProps) => {
+  const hearAboutUs = useHearAboutUs();
   const location = useLocation();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -52,6 +54,7 @@ const GetStartedDialog = ({ open, onOpenChange }: GetStartedDialogProps) => {
 
   useEffect(() => {
     if (open) {
+      hearAboutUs.reset();
       setCaptcha(generateCaptcha());
       setFormData({
         name: '',
@@ -72,6 +75,7 @@ const GetStartedDialog = ({ open, onOpenChange }: GetStartedDialogProps) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!hearAboutUs.validate()) return;
 
     if (!formData.country) {
       toast({
@@ -105,6 +109,7 @@ const GetStartedDialog = ({ open, onOpenChange }: GetStartedDialogProps) => {
 
     const submissionData = {
       ...formData,
+      learned_from: hearAboutUs.learnedFrom,
       productName,
       submittedFrom: location.pathname,
     };
@@ -245,6 +250,8 @@ const GetStartedDialog = ({ open, onOpenChange }: GetStartedDialogProps) => {
             />
           </div>
           
+          <HearAboutUsField field={hearAboutUs} className="md:col-span-2" />
+
           <div className="space-y-2 md:col-span-2">
             <Label htmlFor="captchaAnswer" className="text-foreground">
               Security Captcha: What is {captcha.num1} + {captcha.num2}? *

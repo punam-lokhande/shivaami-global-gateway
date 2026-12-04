@@ -1,3 +1,4 @@
+import HearAboutUsField, { useHearAboutUs } from '@/components/HearAboutUsField';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Send, RefreshCw, ArrowRight } from 'lucide-react';
@@ -41,6 +42,7 @@ function generateCaptcha() {
 }
 
 export default function TransferSubscriptionDialog({ open, onOpenChange }: TransferSubscriptionDialogProps) {
+  const hearAboutUs = useHearAboutUs();
   const { toast } = useToast();
   const [formData, setFormData] = useState({ name: '', email: '', contact: '', country: '', message: '' });
   const [captchaInput, setCaptchaInput] = useState('');
@@ -61,6 +63,7 @@ export default function TransferSubscriptionDialog({ open, onOpenChange }: Trans
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!hearAboutUs.validate()) return;
     setErrors({});
 
     const result = formSchema.safeParse(formData);
@@ -87,6 +90,7 @@ export default function TransferSubscriptionDialog({ open, onOpenChange }: Trans
       description: "We'll contact you shortly regarding your subscription transfer.",
     });
 
+    hearAboutUs.reset();
     setFormData({ name: '', email: '', contact: '', country: '', message: '' });
     setCaptchaInput('');
     refreshCaptcha();
@@ -96,7 +100,7 @@ export default function TransferSubscriptionDialog({ open, onOpenChange }: Trans
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[420px] p-0 overflow-hidden bg-white border-0 rounded-2xl">
+      <DialogContent className="sm:max-w-[420px] max-h-[90vh] overflow-y-auto p-0 bg-white border-0 rounded-2xl">
         {/* Compact Header */}
         <div className="bg-gradient-to-r from-[#0C4594] to-[#1b9dd8] px-5 py-4">
           <DialogHeader>
@@ -181,6 +185,8 @@ export default function TransferSubscriptionDialog({ open, onOpenChange }: Trans
             />
             {errors.message && <p className="text-red-500 text-[10px] mt-0.5">{errors.message}</p>}
           </div>
+
+          <HearAboutUsField field={hearAboutUs} />
 
           {/* Captcha - Inline */}
           <div className="flex items-center gap-2">

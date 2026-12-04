@@ -1,3 +1,5 @@
+import HearAboutUsField, { useHearAboutUs } from '@/components/HearAboutUsField';
+import { appendLearnedFrom } from '@/lib/hearAboutUs';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import Header from '@/components/layout/Header';
@@ -5,7 +7,7 @@ import Footer from '@/components/layout/Footer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Mail, TrendingUp, Shield, Calendar, Sparkles } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 const benefits = [
   {
@@ -35,6 +37,8 @@ declare global {
 
 export default function Newsletter() {
   const [email, setEmail] = useState('');
+  const hearAboutUs = useHearAboutUs();
+  const transportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const script1 = document.createElement('script');
@@ -77,15 +81,17 @@ export default function Newsletter() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const zohoEmailInput = document.getElementById('EMBED_FORM_EMAIL_LABEL') as HTMLInputElement;
+    if (!hearAboutUs.validate()) return;
+    const zohoEmailInput = transportRef.current?.querySelector<HTMLInputElement>('[name="CONTACT_EMAIL"]');
     // const zohoSubmitButton = document.getElementById('zcWebOptin') as HTMLInputElement;
 
-     const zohoForm = document.getElementById('zcampaignOptinForm') as HTMLFormElement;
+     const zohoForm = transportRef.current?.querySelector<HTMLFormElement>('form');
    
     if (zohoEmailInput && zohoForm) {
       
       zohoEmailInput.value = email;
       
+      appendLearnedFrom(zohoForm, hearAboutUs.learnedFrom);
       zohoForm.submit();
     } else {
       console.error('Zoho form elements not found.');
@@ -93,7 +99,7 @@ export default function Newsletter() {
   };
 
   const zohoForm = (
-    <div id="sf3z129613819e83c149fddb6f9e33b70d7b2169c82c3c7474ea5ff0d5c809aee106" data-type="signupform" style={{ opacity: 1, display: 'none' }}>
+    <div ref={transportRef} id="sf3z129613819e83c149fddb6f9e33b70d7b2169c82c3c7474ea5ff0d5c809aee106" data-type="signupform" style={{ opacity: 1, display: 'none' }}>
       <div id="customForm">
         <div className="quick_form_29_css" style={{ width: '300px', zIndex: 2, fontFamily: 'Arial', border: '1px none rgb(206, 206, 206)', backgroundColor: 'rgb(255, 255, 255)', backgroundPosition: '0px 100%', backgroundRepeat: 'no-repeat', overflow: 'hidden' }} data-name="SIGNUP_BODY">
           <div style={{ textAlign: 'center' }}>
@@ -260,6 +266,8 @@ export default function Newsletter() {
                             required
                           />
                         </div>
+
+                        <HearAboutUsField field={hearAboutUs} className="text-primary-foreground" />
 
                         <Button
                           type="submit"
