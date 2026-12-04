@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { z } from 'zod';
-import { Check, Loader2, Copy, ArrowRight, ArrowLeft, Sparkles } from 'lucide-react';
+import { Check, Loader2, Copy, ArrowRight, ArrowLeft, Sparkles, Download } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { Button } from '@/components/ui/button';
@@ -20,6 +20,11 @@ import { submitLead } from '@/lib/leadWebhook';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { COUNTRY_OPTIONS } from '@/lib/countries';
+import {
+  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
+} from '@/components/ui/dialog';
+import { createAgenticROIPdf, getAgenticROIReportFilename } from '@/lib/agenticROIPdf';
+import { deliverFile } from '@/lib/downloadFile';
 
 // CTA URLs — replace with final Apollo & Zoho links when provided.
 const APOLLO_URL = 'https://meetings.apollo.io/meet/shivaami-team/30min';
@@ -66,6 +71,7 @@ export default function AgenticAICalculator() {
   const [step, setStep] = useState<Step>(1);
   const [completed, setCompleted] = useState<Record<Step, boolean>>({ 1: false, 2: false, 3: false });
   const [calculating, setCalculating] = useState(false);
+  const [downloadOpen, setDownloadOpen] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
 
   // Step 1
@@ -79,7 +85,7 @@ export default function AgenticAICalculator() {
   const [docHrs, setDocHrs] = useState<number | null>(null);
   const [researchHrs, setResearchHrs] = useState<number | null>(null);
 
-  // Step 2 — contact
+  // PDF download — contact details
   const [fullName, setFullName] = useState('');
   const [workEmail, setWorkEmail] = useState('');
   const [companyName, setCompanyName] = useState('');
@@ -124,11 +130,22 @@ export default function AgenticAICalculator() {
     scrollToTop();
   };
 
-  const handleSubmit = async () => {
+  const handleShowResults = async () => {
     if (meetHrs == null || docHrs == null || researchHrs == null) {
       toast({ title: 'Please answer all work-profile questions', variant: 'destructive' });
       return;
     }
+    setCalculating(true);
+    await new Promise((r) => setTimeout(r, 900));
+    setCalculating(false);
+    setCompleted((c) => ({ ...c, 2: true }));
+    setStep(3);
+    scrollToTop();
+  };
+
+  const handleDownloadPdf = () => {
+    if (!metrics || !inputs) return;
+
     const parsed = contactSchema.safeParse({ fullName, workEmail, companyName, companyWebsite, phone, jobTitle, country });
     if (!parsed.success) {
       const errs: Record<string, string> = {};
@@ -137,23 +154,31 @@ export default function AgenticAICalculator() {
       toast({ title: 'Please fix the highlighted fields', variant: 'destructive' });
       return;
     }
+
     setErrors({});
-    setCalculating(true);
-    // Fire-and-forget lead capture
-    submitLead({
-      timestamp: new Date().toISOString(),
-      fullName, workEmail, companyName, companyWebsite, phone, jobTitle, country,
-      industry: industry as string,
-      region: region as string,
-      fte: Number(fte) || 0,
-      monthlyRedundantSpend: Number(redundantSpend) || 0,
-      meetHrs, docHrs, researchHrs,
-    });
-    await new Promise((r) => setTimeout(r, 1200));
-    setCalculating(false);
-    setCompleted((c) => ({ ...c, 2: true }));
-    setStep(3);
-    scrollToTop();
+    try {
+      const contact = parsed.data;
+      const blob = createAgenticROIPdf({ metrics, inputs, insights, contact });
+
+      // Fire-and-forget lead capture; downloading never depends on the webhook.
+      void submitLead({
+        timestamp: new Date().toISOString(),
+        ...contact,
+        industry: inputs.industry,
+        region: inputs.region,
+        fte: inputs.fte,
+        monthlyRedundantSpend: inputs.monthlyRedundantSpend,
+        meetHrs: inputs.meetHrs,
+        docHrs: inputs.docHrs,
+        researchHrs: inputs.researchHrs,
+      });
+
+      void deliverFile(blob, getAgenticROIReportFilename(contact.companyName));
+      setDownloadOpen(false);
+      toast({ title: 'Your PDF is ready', description: 'Your Agentic AI savings report has been prepared.' });
+    } catch {
+      toast({ title: 'Could not create the PDF', description: 'Please try again.', variant: 'destructive' });
+    }
   };
 
   const handleReset = () => {
@@ -163,6 +188,7 @@ export default function AgenticAICalculator() {
     setMeetHrs(null); setDocHrs(null); setResearchHrs(null);
     setFullName(''); setWorkEmail(''); setCompanyName(''); setCompanyWebsite('');
     setPhone(''); setJobTitle(''); setCountry(''); setErrors({});
+    setDownloadOpen(false);
     scrollToTop();
   };
 
@@ -306,48 +332,12 @@ export default function AgenticAICalculator() {
                   options={docChoices} value={docHrs} onChange={setDocHrs} />
                 <ChoiceGroup label="Weekly hours on manual research & data gathering per employee *"
                   options={researchChoices} value={researchHrs} onChange={setResearchHrs} />
-              </Card>
-
-              <Card className="p-6 md:p-8">
-                <h2 className="text-xl md:text-2xl font-bold text-foreground mb-1">Contact Details</h2>
-                <p className="text-sm text-muted-foreground mb-6">We use this to personalize and send your ROI report.</p>
-
-                <div className="grid md:grid-cols-2 gap-5">
-                  <Field label="Full Name *" error={errors.fullName}>
-                    <Input value={fullName} onChange={(e) => setFullName(e.target.value)} className="text-base" />
-                  </Field>
-                  <Field label="Work Email *" error={errors.workEmail}>
-                    <Input type="email" value={workEmail} onChange={(e) => setWorkEmail(e.target.value)} className="text-base" />
-                  </Field>
-                  <Field label="Company Name *" error={errors.companyName}>
-                    <Input value={companyName} onChange={(e) => setCompanyName(e.target.value)} className="text-base" />
-                  </Field>
-                  <Field label="Company Website *" error={errors.companyWebsite}>
-                    <Input placeholder="https://" value={companyWebsite} onChange={(e) => setCompanyWebsite(e.target.value)} className="text-base" />
-                  </Field>
-                  <Field label="Phone Number" error={errors.phone}>
-                    <Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="text-base" />
-                  </Field>
-                  <Field label="Job Title *" error={errors.jobTitle}>
-                    <Input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} className="text-base" />
-                  </Field>
-                  <Field label="Country *" error={errors.country}>
-                    <Select value={country} onValueChange={setCountry}>
-                      <SelectTrigger className="text-base w-full"><SelectValue placeholder="Select your country" /></SelectTrigger>
-                      <SelectContent>
-                        {COUNTRY_OPTIONS.map((c) => (
-                          <SelectItem key={c} value={c}>{c}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </Field>
-                </div>
 
                 <div className="mt-8 flex flex-col-reverse md:flex-row md:justify-between gap-3">
                   <Button variant="outline" size="lg" onClick={() => { setStep(1); scrollToTop(); }}>
                     <ArrowLeft className="mr-1" /> Back
                   </Button>
-                  <Button size="lg" onClick={handleSubmit} className="w-full md:w-auto">
+                  <Button size="lg" onClick={handleShowResults} className="w-full md:w-auto">
                     Show My Agentic AI Savings <ArrowRight className="ml-1" />
                   </Button>
                 </div>
@@ -362,12 +352,67 @@ export default function AgenticAICalculator() {
               inputs={inputs}
               insights={insights}
               companyName={companyName}
+              onDownload={() => setDownloadOpen(true)}
               onReset={handleReset}
               onCopyShare={handleCopyShare}
             />
           )}
         </div>
       </main>
+
+      <Dialog open={downloadOpen} onOpenChange={setDownloadOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl md:text-2xl">Contact Details</DialogTitle>
+            <DialogDescription>
+              Please share your details to download your personalized Agentic AI savings report.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form
+            className="grid md:grid-cols-2 gap-5 mt-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              handleDownloadPdf();
+            }}
+          >
+            <Field label="Full Name *" htmlFor="download-full-name" error={errors.fullName}>
+              <Input id="download-full-name" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} className="text-base" />
+            </Field>
+            <Field label="Work Email *" htmlFor="download-work-email" error={errors.workEmail}>
+              <Input id="download-work-email" type="email" autoComplete="email" value={workEmail} onChange={(e) => setWorkEmail(e.target.value)} className="text-base" />
+            </Field>
+            <Field label="Company Name *" htmlFor="download-company-name" error={errors.companyName}>
+              <Input id="download-company-name" autoComplete="organization" value={companyName} onChange={(e) => setCompanyName(e.target.value)} className="text-base" />
+            </Field>
+            <Field label="Company Website *" htmlFor="download-company-website" error={errors.companyWebsite}>
+              <Input id="download-company-website" autoComplete="url" placeholder="https://" value={companyWebsite} onChange={(e) => setCompanyWebsite(e.target.value)} className="text-base" />
+            </Field>
+            <Field label="Phone Number" htmlFor="download-phone" error={errors.phone}>
+              <Input id="download-phone" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="text-base" />
+            </Field>
+            <Field label="Job Title *" htmlFor="download-job-title" error={errors.jobTitle}>
+              <Input id="download-job-title" autoComplete="organization-title" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} className="text-base" />
+            </Field>
+            <Field label="Country *" htmlFor="download-country" error={errors.country}>
+              <Select value={country} onValueChange={setCountry}>
+                <SelectTrigger id="download-country" className="text-base w-full"><SelectValue placeholder="Select your country" /></SelectTrigger>
+                <SelectContent>
+                  {COUNTRY_OPTIONS.map((c) => (
+                    <SelectItem key={c} value={c}>{c}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+
+            <div className="md:col-span-2 flex justify-end pt-2">
+              <Button type="submit" size="lg" className="w-full md:w-auto">
+                <Download className="mr-2 h-4 w-4" /> Download PDF
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* Calculating overlay */}
       {calculating && (
@@ -392,10 +437,10 @@ export default function AgenticAICalculator() {
 
 /* ---------- helpers ---------- */
 
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+function Field({ label, htmlFor, error, children }: { label: string; htmlFor?: string; error?: string; children: React.ReactNode }) {
   return (
     <div className="space-y-2">
-      <Label>{label}</Label>
+      <Label htmlFor={htmlFor}>{label}</Label>
       {children}
       {error && <p className="text-xs text-destructive">{error}</p>}
     </div>
@@ -446,12 +491,13 @@ function ChoiceGroup({
 }
 
 function ResultsView({
-  metrics, inputs, insights, companyName, onReset, onCopyShare,
+  metrics, inputs, insights, companyName, onDownload, onReset, onCopyShare,
 }: {
   metrics: ReturnType<typeof computeROI>;
   inputs: ROIInputs;
   insights: string[];
   companyName: string;
+  onDownload: () => void;
   onReset: () => void;
   onCopyShare: () => void;
 }) {
@@ -477,9 +523,14 @@ function ResultsView({
             Agentic AI ROI Report — Powered by Shivaami
           </span>
           <h1 className="text-2xl md:text-4xl font-bold mb-2">{title}</h1>
-          <p className="text-white/80 text-sm md:text-base mb-8 max-w-3xl">
-            Based on your inputs — here's what deploying Gemini Enterprise Standard ($30/user/month) can deliver for your business.
-          </p>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+            <p className="text-white/80 text-sm md:text-base max-w-3xl">
+              Based on your inputs — here's what deploying Gemini Enterprise Standard ($30/user/month) can deliver for your business.
+            </p>
+            <Button variant="secondary" size="lg" onClick={onDownload} className="shrink-0">
+              <Download className="mr-2 h-4 w-4" /> Download PDF
+            </Button>
+          </div>
           <div className="grid sm:grid-cols-3 gap-4">
             <KPI label="Total Annual Savings (Org-wide)" value={formatCurrency(metrics.totalAnnualGain)} tone="green" />
             <KPI label="Payback Period" value={formatPayback(metrics.paybackMonths)} tone="white" />
