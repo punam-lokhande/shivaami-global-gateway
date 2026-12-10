@@ -18,6 +18,7 @@ import newFrontiersChampion2025 from '@/assets/awards/New Frontiers Champion 202
 import etEdgeBestOrganisations2026 from '@/assets/awards/ET-Edge-The-Best-Organisations-to-Work-2026.jpg';
 import geminiWhisperer2026 from '@/assets/awards/gemini-whisperer-2026-award.jpg';
 import googleCloudDistinguishedPartner2026 from '@/assets/awards/google-cloud-distinguished-partner-2026.jpg';
+import channelAccelerator2026 from '@/assets/awards/SME_Channel_Accelerator_Award_Trophy.png';
 
 
 
@@ -45,6 +46,7 @@ const awardsData: YearData[] = [
       { title: 'Google Cloud APAC Leaderboard Champions - Pipeline Powerhouse 2025', image: pipelinePowerhouse2025 },
       { title: 'Google Cloud APAC Leaderboard Champions - New Titan Champion 2025', image: newTitanChampion2025 },
       { title: 'Google Cloud APAC Leaderboard Champions - New Frontiers Champion 2025', image: newFrontiersChampion2025 },
+      { title: '16th Channel Accelerator Awards 2026 – Cloud Computing Award', image: channelAccelerator2026 },
     ],
   },
   {

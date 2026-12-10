@@ -52,7 +52,7 @@ export default function Header() {
             </button>
             
             <a 
-              href={`tel:${content.phone}`} 
+              href={`tel:${content.phoneDial}`} 
               className="flex items-center gap-2 text-primary hover:text-accent transition-colors"
             >
               <Phone className="w-4 h-4" />
