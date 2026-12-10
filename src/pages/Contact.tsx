@@ -206,7 +206,8 @@ export default function Contact() {
               Phone <span className="text-red-500">*</span>
             </label>
             <Input
-              placeholder="+91 98765 43210"
+              type="tel"
+              placeholder={region === 'usa' ? '(408) 333-4844' : '+91 98765 43210'}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               className={`h-11 bg-slate-50 border-slate-200 focus:bg-white focus:border-[#0C4594] transition-colors ${errors.phone ? 'border-red-500' : ''}`}

@@ -1,2 +1,5 @@
 - [x] Add one required referral-source field to every visitor form, matching Contact.
 - [x] Verify required validation, submission values, and desktop/mobile layouts.
+- [x] Correct the USA Contact form phone example without changing India.
+- [x] Add the uploaded 16th Channel Accelerator Awards 2026 trophy and exact award name.
+- [x] Verify both changes in the preview.
