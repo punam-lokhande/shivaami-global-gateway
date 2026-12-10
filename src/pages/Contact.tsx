@@ -29,6 +29,7 @@ const offices = [
     region: 'India',
     flag: '🇮🇳',
     phone: '+91 775 784 1333',
+    dial: '+917757841333',
     email: 'info@shivaami.com',
     address: '1001, 10th Floor, Runwal R Square, LBS Road, Mulund West, Mumbai - 400080',
     office_type: 'Headquarter',
@@ -36,7 +37,8 @@ const offices = [
   {
     region: 'USA',
     flag: '🇺🇸',
-    phone: '+1 (408) 333-4844',
+    phone: '(408) 333-4844',
+    dial: '+14083334844',
     email: 'usa@shivaami.com',
     address: '33 S Wood Avenue, Suite 439, Iselin, New Jersey - 08830',
     office_type: 'Regional Office',
@@ -393,7 +395,7 @@ export default function Contact() {
                   {/* Contact Details */}
                   <div className="space-y-5">
                     <a
-                      href={`tel:${office.phone.replace(/\s/g, '')}`}
+                      href={`tel:${office.dial}`}
                       className="flex items-center gap-4 p-3 rounded-xl hover:bg-slate-50 transition-colors group/item"
                     >
                       <div className="w-11 h-11 rounded-xl bg-[#0C4594] flex items-center justify-center shadow-md">

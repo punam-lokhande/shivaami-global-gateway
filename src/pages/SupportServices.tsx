@@ -250,7 +250,7 @@ function EscalationSection() {
 
   const level1Regions = region === 'india'
     ? [{ region: 'India', flag: IndiaFlag, email: 'support@shivaami.com', phone: '+91 775 784 1333 (Ext: 2)' }]
-    : [{ region: 'USA', flag: USAFlag, email: 'na-support@shivaami.com', phone: '+1 (408) 333-4844' }];
+    : [{ region: 'USA', flag: USAFlag, email: 'na-support@shivaami.com', phone: '(408) 333-4844' }];
 
   const levels = [
     {

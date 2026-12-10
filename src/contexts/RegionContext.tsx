@@ -7,6 +7,7 @@ const REGION_STORAGE_KEY = 'shivaami_selected_region';
 
 interface RegionContent {
   phone: string;
+  phoneDial: string;
   currency: string;
   currencySymbol: string;
   shopUrl: string;
@@ -28,6 +29,7 @@ interface RegionContent {
 const regionData: Record<Region, RegionContent> = {
   india: {
     phone: '+91 775 784 1333',
+    phoneDial: '+917757841333',
     currency: 'INR',
     currencySymbol: '₹',
     shopUrl: 'https://www.shivaami.com/shop/',
@@ -59,7 +61,8 @@ const regionData: Record<Region, RegionContent> = {
     },
   },
   usa: {
-    phone: '+1 (408) 333-4844',
+    phone: '(408) 333-4844',
+    phoneDial: '+14083334844',
     currency: 'USD',
     currencySymbol: '$',
     shopUrl: 'https://gaganhub.shivaami.com/',

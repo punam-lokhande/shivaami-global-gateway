@@ -101,7 +101,7 @@ export default function ReferralProgram() {
                   </a>
                   <a href="tel:+14083334844">
                     <Button size="lg" variant="outline">
-                      <Phone className="w-4 h-4" /> +1 (408) 333-4844
+                      <Phone className="w-4 h-4" /> (408) 333-4844
                     </Button>
                   </a>
                 </div>
@@ -229,7 +229,7 @@ export default function ReferralProgram() {
                     className="inline-flex items-center gap-3 px-6 py-4 rounded-xl bg-white/10 border border-white/30 text-primary-foreground font-semibold hover:bg-white/20 transition-colors backdrop-blur"
                   >
                     <Phone className="w-5 h-5" />
-                    +1 (408) 333-4844
+                    (408) 333-4844
                   </a>
                 </div>
               </div>
