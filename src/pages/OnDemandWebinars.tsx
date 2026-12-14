@@ -6,13 +6,16 @@ import { Play, Calendar, Clock, User, ExternalLink, Sparkles, ArrowRight } from 
 import { Link } from "react-router-dom";
 import webinarBanner from "@/assets/banners/webinar-online-meeting.jpg";
 import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
+import { getWebinarStatus, getOnDemandLink, type ScheduledWebinar } from "@/lib/webinarSchedule";
 
-const webinars = [
+const webinars: (ScheduledWebinar & { id: number; title: string; description: string; time: string; module: string })[] = [
   {
     id: 11,
     title: "Build, Scale, and Secure your Multi-agent Ecosystem",
     description: "Join Google Cloud and Shivaami AI experts to learn how the Gemini Enterprise Assistant and Agent Platform turn core workflows into governed agents that maximize ROI.",
     date: "Wednesday, Oct 21, 2026",
+    endsAt: "2026-10-21T17:45:00Z",
     time: "01:00 PM – 01:45 PM EDT",
     status: "upcoming",
     link: "/register-webinar",
@@ -121,6 +124,19 @@ const webinars = [
 ];
 
 const OnDemandWebinars = () => {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    const refresh = () => setNow(Date.now());
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+  const upcomingWebinars = webinars.filter(w => getWebinarStatus(w, now) === 'upcoming');
+  const onDemandWebinars = webinars.filter(w => getWebinarStatus(w, now) === 'on-demand')
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   return (
     <div className="min-h-screen bg-white">
       <Helmet>
@@ -171,11 +187,11 @@ const OnDemandWebinars = () => {
           </motion.div>
 
           {/* Upcoming Webinars Row */}
-          {webinars.filter(w => w.status === 'upcoming').length > 0 && (
+          {upcomingWebinars.length > 0 && (
             <div className="mb-12">
               <h3 className="text-xl font-semibold text-[#0C4594] mb-6">Upcoming Sessions</h3>
               <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {webinars.filter(w => w.status === 'upcoming').map((webinar, index) => (
+                {upcomingWebinars.map((webinar, index) => (
                   <motion.div
                     key={webinar.id}
                     initial={{ opacity: 0, y: 20 }}
@@ -233,7 +249,7 @@ const OnDemandWebinars = () => {
           {/* On-Demand Webinars Row */}
           <h3 className="text-xl font-semibold text-[#0C4594] mb-6">On-Demand Sessions</h3>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {webinars.filter(w => w.status === 'on-demand').sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map((webinar, index) => (
+            {onDemandWebinars.map((webinar, index) => (
               <motion.div
                 key={webinar.id}
                 initial={{ opacity: 0, y: 20 }}
@@ -267,11 +283,19 @@ const OnDemandWebinars = () => {
                         </div>
                       </div>
                       <div className="mt-auto">
-                        <Link to={webinar.link}>
-                          <Button className="w-full bg-gradient-to-r from-[#38B6FF] to-[#0C4594] hover:shadow-lg text-white">
-                            Watch On-Demand
+                        {getOnDemandLink(webinar) ? (
+                        <Button asChild className="w-full hover:shadow-lg">
+                          {getOnDemandLink(webinar)?.startsWith('http') ? (
+                            <a href={getOnDemandLink(webinar)} target="_blank" rel="noopener noreferrer">Watch On-Demand</a>
+                          ) : (
+                            <Link to={getOnDemandLink(webinar) || '/webinar'}>Watch On-Demand</Link>
+                          )}
+                        </Button>
+                        ) : (
+                          <Button disabled className="w-full">
+                            Recording Coming Soon
                           </Button>
-                        </Link>
+                        )}
                       </div>
                 </div>
               </motion.div>
