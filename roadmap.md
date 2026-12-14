@@ -4,4 +4,4 @@
 - [x] Add the uploaded 16th Channel Accelerator Awards 2026 trophy and exact award name.
 - [x] Verify both changes in the preview.
 - [x] Move the 21 October webinar to on-demand and verify automatic future transitions.
-- [ ] Add the 21 October recording link (waiting for the user).
+- [x] Keep the 21 October session labelled “Recording Coming Soon” as requested.
