@@ -140,6 +140,7 @@ const OnDemandGoogleVids = lazy(() => import("./pages/OnDemandGoogleVids"));
 const OnDemandGlean = lazy(() => import("./pages/OnDemandGlean"));
 const OnDemandGeminiEnterprise = lazy(() => import("./pages/OnDemandGeminiEnterprise"));
 const OnDemandGeminiEnterpriseEdu = lazy(() => import("./pages/OnDemandGeminiEnterpriseEdu"));
+const OnDemandDPDPAct = lazy(() => import("./pages/OnDemandDPDPAct"));
 const ThankYouContact = lazy(() => import("./components/ThankYouContact"));
 const SmarterSolutions = lazy(() => import("./pages/SmarterSolutions"));
 const SaferSecurity = lazy(() => import("./pages/SaferSecurity"));
@@ -345,6 +346,7 @@ const App = () => (
                 <Route path="/on-demand-glean" element={<OnDemandGlean />} />
                 <Route path="/on-demand-gemini-enterprise" element={<OnDemandGeminiEnterprise />} />
                 <Route path="/on-demand-gemini-enterprise-education" element={<OnDemandGeminiEnterpriseEdu />} />
+                <Route path="/on-demand-dpdp-act" element={<OnDemandDPDPAct />} />
                 <Route path="/smarter-solutions" element={<SmarterSolutions />} />
                 <Route path="/safer-security" element={<SaferSecurity />} />
                 <Route path="/smoother-services" element={<SmootherServices />} />

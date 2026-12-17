@@ -11,6 +11,17 @@ import { getWebinarStatus, getOnDemandLink, type ScheduledWebinar } from "@/lib/
 
 const webinars: (ScheduledWebinar & { id: number; title: string; description: string; time: string; module: string })[] = [
   {
+    id: 12,
+    title: "DPDP Act: From Awareness to Compliance Readiness",
+    description: "With key provisions of the DPDP Act, 2023 and DPDP Rules, 2025 scheduled to take effect from 13 May 2027, organisations need to start understanding their data protection responsibilities and identifying areas that require attention.",
+    date: "Tuesday, 15 December 2026",
+    endsAt: "2026-12-15T12:00:00+05:30",
+    time: "11:00 AM – 12:00 PM IST",
+    status: "on-demand",
+    link: "/on-demand-dpdp-act",
+    module: "DPDP Act"
+  },
+  {
     id: 11,
     title: "Build, Scale, and Secure your Multi-agent Ecosystem",
     description: "Join Google Cloud and Shivaami AI experts to learn how the Gemini Enterprise Assistant and Agent Platform turn core workflows into governed agents that maximize ROI.",

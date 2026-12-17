@@ -5,3 +5,5 @@
 - [x] Verify both changes in the preview.
 - [x] Move the 21 October webinar to on-demand and verify automatic future transitions.
 - [x] Keep the 21 October session labelled “Recording Coming Soon” as requested.
+- [x] Create the DPDP Act on-demand webinar from the supplied emailer and YouTube recording.
+- [x] Verify the new session, recording access, and desktop/mobile layouts.
