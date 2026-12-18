@@ -169,6 +169,7 @@ const OnDemandDPDPAct = () => {
               className="lg:sticky lg:top-32 h-fit"
             >
               <WatchOnDemandForm
+                webinarDate="Tuesday, 15 December 2026"
                 moduleNumber="Live Webinar"
                 moduleName="DPDP Act: From Awareness to Compliance Readiness"
                 youtubeUrl="https://youtu.be/vaopSc0nz9c"

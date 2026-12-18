@@ -223,7 +223,8 @@ const OnDemandSecurityPrivacy = () => {
               transition={{ duration: 0.5, delay: 0.2 }}
               className="lg:sticky lg:top-32 h-fit"
             >
-              <WatchOnDemandForm 
+              <WatchOnDemandForm
+                webinarDate="Wednesday, August 20, 2025" 
                 moduleNumber="Module 0"
                 moduleName="Security & Privacy with Google Workspace + Gemini"
                 youtubeUrl="https://www.youtube.com/watch?v=s6XmdraQ90c"

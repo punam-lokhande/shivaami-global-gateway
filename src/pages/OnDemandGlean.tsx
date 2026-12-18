@@ -133,6 +133,7 @@ const OnDemandGlean = () => {
               className="lg:sticky lg:top-32 h-fit"
             >
               <WatchOnDemandForm
+                webinarDate="Wednesday, February 11, 2026"
                 moduleNumber="Glean"
                 moduleName="Beyond Search: Learn to Build Autonomous AI Agents that Act for You"
                 youtubeUrl="https://youtu.be/fLAia5QbxoM?si=4JopuxmucMvWtq90"

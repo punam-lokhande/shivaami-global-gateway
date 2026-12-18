@@ -13,15 +13,17 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Play, CheckCircle } from "lucide-react";
 import { COUNTRY_OPTIONS } from "@/lib/countries";
+import { submitWebinarRegistration } from "@/lib/webinarRegistration";
 
 interface WatchOnDemandFormProps {
   moduleName: string;
   moduleNumber: string;
+  webinarDate: string;
   youtubeUrl: string;
   duration?: string;
 }
 
-const WatchOnDemandForm = ({ moduleName, moduleNumber, youtubeUrl, duration = "~45 minutes" }: WatchOnDemandFormProps) => {
+const WatchOnDemandForm = ({ moduleName, moduleNumber, webinarDate, youtubeUrl, duration = "~45 minutes" }: WatchOnDemandFormProps) => {
   const hearAboutUs = useHearAboutUs();
   const [formData, setFormData] = useState({
     name: "",
@@ -32,9 +34,12 @@ const WatchOnDemandForm = ({ moduleName, moduleNumber, youtubeUrl, duration = "~
   });
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    setSubmissionError("");
     if (!hearAboutUs.validate()) return;
     if (!formData.country) {
       alert("Please select your country.");
@@ -42,11 +47,23 @@ const WatchOnDemandForm = ({ moduleName, moduleNumber, youtubeUrl, duration = "~
     }
     setIsSubmitting(true);
     
-    // Simulate form submission
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      await submitWebinarRegistration({
+        webinarname: moduleName,
+        webinardate: webinarDate,
+        name: formData.name,
+        emailid: formData.email,
+        website: formData.website,
+        phonenumber: formData.phone,
+        country: formData.country,
+        learned_from: hearAboutUs.learnedFrom,
+      });
       setShowSuccessDialog(true);
-    }, 500);
+    } catch {
+      setSubmissionError("Failed to submit. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -149,6 +166,7 @@ const WatchOnDemandForm = ({ moduleName, moduleNumber, youtubeUrl, duration = "~
           </div>
           
           <HearAboutUsField field={hearAboutUs} />
+          {submissionError && <p role="alert" className="text-sm text-red-500">{submissionError}</p>}
 
           <Button 
             type="submit" 

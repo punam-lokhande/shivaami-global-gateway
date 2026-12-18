@@ -219,7 +219,8 @@ const OnDemandPromptEngineering = () => {
               transition={{ duration: 0.5, delay: 0.2 }}
               className="lg:sticky lg:top-32 h-fit"
             >
-              <WatchOnDemandForm 
+              <WatchOnDemandForm
+                webinarDate="Wednesday, September 17, 2025" 
                 moduleNumber="Module 2"
                 moduleName="Prompt Engineering Best Practices"
                 youtubeUrl="https://www.youtube.com/watch?v=Z6KCWrHgV00"

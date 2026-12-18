@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { MapPin, Calendar, Clock, Sparkles, Target, ShieldCheck, FileText, LineChart, ChevronRight, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { API_ENDPOINTS } from "@/utils/api";
+import { submitWebinarRegistration } from "@/lib/webinarRegistration";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,6 +47,7 @@ const RegisterWebinar = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
     if (!hearAboutUs.validate()) return;
     if (!validate()) {
       toast.error("Please fill in all required fields.");
@@ -54,10 +55,7 @@ const RegisterWebinar = () => {
     }
     setIsLoading(true);
     try {
-      const response = await fetch(API_ENDPOINTS.STORE_WEBINAR_REGISTRATION, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      await submitWebinarRegistration({
           learned_from: hearAboutUs.learnedFrom,
           webinarname: WEBINAR_NAME,
           webinardate: WEBINAR_DATE,
@@ -65,10 +63,7 @@ const RegisterWebinar = () => {
           emailid: formData.email,
           website: formData.website,
           phonenumber: formData.phone,
-        }),
       });
-      if (!response.ok) throw new Error("Network response was not ok");
-      await response.json();
       toast.success("Registration successful! See you at the webinar.");
       setFormData({ name: "", email: "", website: "", phone: "" });
       hearAboutUs.reset();

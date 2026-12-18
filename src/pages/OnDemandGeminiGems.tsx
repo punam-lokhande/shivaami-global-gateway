@@ -219,7 +219,8 @@ const OnDemandGeminiGems = () => {
               transition={{ duration: 0.5, delay: 0.2 }}
               className="lg:sticky lg:top-32 h-fit"
             >
-              <WatchOnDemandForm 
+              <WatchOnDemandForm
+                webinarDate="Wednesday, October 01, 2025" 
                 moduleNumber="Module 3"
                 moduleName="Gemini App & Gems"
                 youtubeUrl="https://www.youtube.com/watch?v=jk4PAJUbr7g"

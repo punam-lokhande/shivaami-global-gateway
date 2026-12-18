@@ -219,7 +219,8 @@ const OnDemandGWSWithGemini = () => {
               transition={{ duration: 0.5, delay: 0.2 }}
               className="lg:sticky lg:top-32 h-fit"
             >
-              <WatchOnDemandForm 
+              <WatchOnDemandForm
+                webinarDate="Wednesday, September 03, 2025" 
                 moduleNumber="Module 1"
                 moduleName="Power of Google Workspace with Gemini"
                 youtubeUrl="https://www.youtube.com/watch?v=bwLgJIIJLTQ"

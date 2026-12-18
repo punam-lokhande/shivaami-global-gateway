@@ -135,6 +135,7 @@ const OnDemandGeminiEnterprise = () => {
               className="lg:sticky lg:top-32 h-fit"
             >
               <WatchOnDemandForm
+                webinarDate="Wednesday, May 13, 2026"
                 moduleNumber="Gemini Enterprise"
                 moduleName="Build Your Agentic Workforce with Gemini Enterprise"
                 youtubeUrl="https://youtu.be/nZ3D47kaFpQ?si=yKoGtY9QTUM4uZ3b"

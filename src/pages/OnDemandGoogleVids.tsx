@@ -219,7 +219,8 @@ const OnDemandGoogleVids = () => {
               transition={{ duration: 0.5, delay: 0.2 }}
               className="lg:sticky lg:top-32 h-fit"
             >
-              <WatchOnDemandForm 
+              <WatchOnDemandForm
+                webinarDate="Wednesday, October 29, 2025" 
                 moduleNumber="Module 5"
                 moduleName="Google Vids"
                 youtubeUrl="https://www.youtube.com/watch?v=GXaqtlFqDR0"

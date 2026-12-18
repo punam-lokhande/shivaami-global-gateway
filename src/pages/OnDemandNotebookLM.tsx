@@ -219,7 +219,8 @@ const OnDemandNotebookLM = () => {
               transition={{ duration: 0.5, delay: 0.2 }}
               className="lg:sticky lg:top-32 h-fit"
             >
-              <WatchOnDemandForm 
+              <WatchOnDemandForm
+                webinarDate="Wednesday, October 15, 2025" 
                 moduleNumber="Module 4"
                 moduleName="NotebookLM"
                 youtubeUrl="https://www.youtube.com/watch?v=eb5-ba_0PyA"
