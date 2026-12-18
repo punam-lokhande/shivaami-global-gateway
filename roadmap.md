@@ -8,4 +8,4 @@
 - [x] Create the DPDP Act on-demand webinar from the supplied emailer and YouTube recording.
 - [x] Verify the new session, recording access, and desktop/mobile layouts.
 - [x] Connect registration and all on-demand forms to the provided webinar API.
-- [x] Verify payloads, successful access, and failed-submission retry using intercepted API responses; API browser access checked with OPTIONS. Live delivery is not confirmed.
+- [x] Verify payloads, successful access, and failed-submission retry using intercepted API responses; API browser access checked with OPTIONS. Live delivery confirmed with one real test entry (API replied success).
