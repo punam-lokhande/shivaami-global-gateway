@@ -414,7 +414,7 @@ export default function AgenticAICalculator() {
 
             <div className="md:col-span-2 flex justify-end pt-2">
               <Button type="submit" size="lg" className="w-full md:w-auto">
-                <Download className="mr-2 h-4 w-4" /> Download PDF
+                <Download className="mr-2 h-4 w-4" /> Download Report
               </Button>
             </div>
           </form>
@@ -535,7 +535,7 @@ function ResultsView({
               Based on your inputs — here's what deploying Gemini Enterprise Standard ($30/user/month) can deliver for your business.
             </p>
             <Button variant="secondary" size="lg" onClick={onDownload} className="shrink-0">
-              <Download className="mr-2 h-4 w-4" /> Download PDF
+              <Download className="mr-2 h-4 w-4" /> Download Report
             </Button>
           </div>
           <div className="grid sm:grid-cols-3 gap-4">
