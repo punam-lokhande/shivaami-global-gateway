@@ -10,6 +10,7 @@ export const API_ENDPOINTS = {
   STORE_CAREER_DETAILS: `${API_BASE_URL}/store_career_details/`,
   STORE_SECURESIGHT_CUSTOMERDETAILS: `${API_BASE_URL}/store_securesight_customerdetails/`,
   STORE_WEBINAR_REGISTRATION: `${API_BASE_URL}store_webinar_registration/`,
+  STORE_TRANSFERSUBSCRIPTION_REGISTRATION: `${API_BASE_URL}store_transfersubscription_registration/`,
 
   
   

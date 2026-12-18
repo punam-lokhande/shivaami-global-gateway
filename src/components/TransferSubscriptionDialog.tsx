@@ -21,6 +21,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { z } from 'zod';
 import { COUNTRY_OPTIONS } from '@/lib/countries';
+import { submitTransferSubscription } from '@/lib/transferSubscription';
 
 const formSchema = z.object({
   name: z.string().trim().min(1, "Required").max(100),
@@ -83,19 +84,33 @@ export default function TransferSubscriptionDialog({ open, onOpenChange }: Trans
     }
 
     setIsSubmitting(true);
-    await new Promise(resolve => setTimeout(resolve, 1500));
-
-    toast({
-      title: "Request Submitted!",
-      description: "We'll contact you shortly regarding your subscription transfer.",
-    });
-
-    hearAboutUs.reset();
-    setFormData({ name: '', email: '', contact: '', country: '', message: '' });
-    setCaptchaInput('');
-    refreshCaptcha();
-    setIsSubmitting(false);
-    onOpenChange(false);
+    try {
+      await submitTransferSubscription({
+        name: result.data.name,
+        contact: result.data.contact,
+        emailid: result.data.email,
+        country: result.data.country,
+        message: result.data.message,
+        learned_from: hearAboutUs.learnedFrom,
+      });
+      toast({
+        title: "Request Submitted!",
+        description: "We'll contact you shortly regarding your subscription transfer.",
+      });
+      hearAboutUs.reset();
+      setFormData({ name: '', email: '', contact: '', country: '', message: '' });
+      setCaptchaInput('');
+      refreshCaptcha();
+      onOpenChange(false);
+    } catch {
+      toast({
+        title: "Submission Failed",
+        description: "Your request could not be submitted. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
