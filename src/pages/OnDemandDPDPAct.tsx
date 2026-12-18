@@ -114,9 +114,6 @@ const OnDemandDPDPAct = () => {
                 <TabsContent value="overview" className="mt-6">
                   <div className="space-y-4 text-gray-700">
                     <p>
-                      With key provisions of the DPDP Act, 2023 and DPDP Rules, 2025 scheduled to take effect from 13 May 2027, organisations need to start understanding their data protection responsibilities and identifying areas that require attention.
-                    </p>
-                    <p>
                       Join Shivaami and PrivacyShield for an insightful 60-minute session to understand what the Act means for your organisation, what needs to be addressed, and how your teams can start preparing for compliance.
                     </p>
                     <div className="mt-6 bg-gradient-to-r from-[#0C4594] to-[#1a5cb8] rounded-xl p-5 text-white">
