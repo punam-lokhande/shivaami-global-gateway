@@ -28,8 +28,6 @@ import {
 import { createAgenticROIPdf, getAgenticROIReportFilename } from '@/lib/agenticROIPdf';
 import { deliverFile } from '@/lib/downloadFile';
 
-// Consultation URL — replace with the final Apollo link when provided.
-const APOLLO_URL = 'https://meetings.apollo.io/meet/shivaami-team/30min';
 const SHARE_URL = 'agenticaicalculator.shivaami.com';
 
 const meetingChoices = [
@@ -603,11 +601,9 @@ function ResultsView({
           <p className="text-sm text-white/80 mb-5 flex-1">
             Get a personalized walkthrough of your savings report and a 90-day deployment outline.
           </p>
-          <a href={APOLLO_URL} target="_blank" rel="noopener noreferrer">
-            <Button variant="secondary" size="lg" className="w-full bg-white text-primary hover:bg-white/90">
+            <Button variant="secondary" size="lg" className="w-full bg-white text-primary hover:bg-white/90" onClick={() => document.dispatchEvent(new CustomEvent('openGetStartedDialog'))}>
               Schedule a Consultation <ArrowRight className="ml-1" />
             </Button>
-          </a>
           <p className="text-xs text-white/60 mt-3">30-min session · Google Cloud Partner</p>
         </Card>
 
