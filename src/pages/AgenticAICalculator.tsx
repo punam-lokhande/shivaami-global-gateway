@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { Check, Loader2, Copy, ArrowRight, ArrowLeft, Sparkles, Download } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
+import GetStartedDialog from '@/components/GetStartedDialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -27,9 +28,8 @@ import {
 import { createAgenticROIPdf, getAgenticROIReportFilename } from '@/lib/agenticROIPdf';
 import { deliverFile } from '@/lib/downloadFile';
 
-// CTA URLs — replace with final Apollo & Zoho links when provided.
+// Consultation URL — replace with the final Apollo link when provided.
 const APOLLO_URL = 'https://meetings.apollo.io/meet/shivaami-team/30min';
-const ZOHO_TRIAL_URL = 'https://www.shivaami.com/free-trial';
 const SHARE_URL = 'agenticaicalculator.shivaami.com';
 
 const meetingChoices = [
@@ -61,12 +61,6 @@ const contactSchema = z.object({
 
 type Step = 1 | 2 | 3;
 
-const PARTNER_BADGES = [
-  { src: '/badges/tier_gws_cosell_and_service_diamond.png', alt: 'Google Workspace Diamond Co-sell & Service Partner' },
-  { src: '/badges/GC-PP-Sell-Outline.png', alt: 'Google Cloud Premier Co-sell Partner' },
-  { src: '/badges/GWS-PP-Sell-Service-Outline.png', alt: 'Google Cloud Premier Services Partner' },
-];
-
 export default function AgenticAICalculator() {
   const hearAboutUs = useHearAboutUs();
   const { toast } = useToast();
@@ -74,6 +68,12 @@ export default function AgenticAICalculator() {
   const [completed, setCompleted] = useState<Record<Step, boolean>>({ 1: false, 2: false, 3: false });
   const [calculating, setCalculating] = useState(false);
   const [downloadOpen, setDownloadOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+  useEffect(() => {
+    const openContact = () => setContactOpen(true);
+    document.addEventListener('openGetStartedDialog', openContact);
+    return () => document.removeEventListener('openGetStartedDialog', openContact);
+  }, []);
   const topRef = useRef<HTMLDivElement>(null);
 
   // Step 1
@@ -365,6 +365,7 @@ export default function AgenticAICalculator() {
         </div>
       </main>
 
+      <GetStartedDialog open={contactOpen} onOpenChange={setContactOpen} />
       <Dialog open={downloadOpen} onOpenChange={setDownloadOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
@@ -618,11 +619,9 @@ function ResultsView({
           <p className="text-sm text-muted-foreground mb-5 flex-1">
             Spin up a full-feature trial for your team and validate the gains in your own workflows.
           </p>
-          <a href={ZOHO_TRIAL_URL} target="_blank" rel="noopener noreferrer">
-            <Button size="lg" variant="outline" className="w-full">
+            <Button size="lg" variant="outline" className="w-full" onClick={() => document.dispatchEvent(new CustomEvent('openGetStartedDialog'))}>
               Request Free Trial <ArrowRight className="ml-1" />
             </Button>
-          </a>
           <p className="text-xs text-muted-foreground mt-3">Full features · Cancel anytime</p>
         </Card>
       </div>
@@ -656,16 +655,6 @@ function ResultsView({
         <Button variant="outline" onClick={onCopyShare}>
           <Copy className="mr-1" /> Copy Link
         </Button>
-      </Card>
-
-      {/* Partner badges */}
-      <Card className="p-6 md:p-8">
-        <p className="text-xs font-bold tracking-wider uppercase text-muted-foreground mb-4 text-center">Google Cloud Partner Recognition</p>
-        <div className="flex flex-wrap items-center justify-center gap-6 md:gap-10">
-          {PARTNER_BADGES.map((b) => (
-            <img key={b.src} src={b.src} alt={b.alt} loading="lazy" className="h-20 md:h-24 w-auto object-contain" />
-          ))}
-        </div>
       </Card>
 
       <div className="flex justify-center pt-2">
