@@ -1,36 +1,35 @@
+# Webinar forms → your API
 
-## Goal
-Pull the homepage from the `gemini-sales-sync` (Revenue Intelligence Engine) project and mount it in this Shivaami site at a new route `/sales-sync`. Self-contained — does not touch existing pages, header, footer, or routes.
+## Where things stand
 
-## What I'll do
+The integration you asked for is already in place (saved in the last change, not published):
 
-### 1. Copy assets
-Copy the 3 referenced images from the source project's `src/assets/` into this project's `src/assets/sales-sync/`:
-- `hero-office-new.jpg`
-- `shivaami-logo.png`
-- `google-cloud-logo.png`
+- The webinar registration form and every On-Demand "watch recording" form, including the DPDP session, send their data straight to `https://portal-api.shiviom.com/store_webinar_registration/`.
+- I checked your API just now: it accepts requests from both shivaami.com and the preview site, so nothing blocks the forms from reaching it.
+- No real entry has been sent yet. My earlier checks used simulated replies, so that no test rows landed in your portal.
 
-(Other unused hero variants in the source project are skipped.)
+## What is sent
 
-### 2. Create the page
-Add `src/pages/SalesSync.tsx` — a port of the source `src/routes/index.tsx`, with these adjustments since this project uses React Router + Vite (not TanStack Router/Start):
-- Remove `createFileRoute` / `Route` export — make it a default-exported React component.
-- Replace TanStack `head()` meta with `react-helmet-async` `<Helmet>` (title, description, OG tags, canonical `https://www.shivaami.com/sales-sync`, Inter font link) — matches the SEO pattern already used by other pages in this project.
-- Keep all sections intact: Header (custom, scoped to this page), Hero, BlindSpots, KnowledgeBase, TeamBenefits, ShivaamiPillars, AboutShivaami, LeadForm, Footer (custom, scoped to this page).
-- Keep the source's standalone Header/Footer — this page is a self-contained landing page and intentionally does NOT use the site's global Header/Footer (same pattern the source used).
-- Update image imports to the new `src/assets/sales-sync/...` paths.
-- Inline the 3 brand CSS variables (`--brand-navy: #0C4594`, `--brand-blue: #38B6FF`, `--brand-red: #e2231a`) on the page's root `<div>` via `style={{...}}` so the existing `bg-[color:var(--brand-navy)]` etc. classes work without polluting `src/index.css` or affecting other pages.
-- Keep the external Zoho form URL and all copy as-is.
+```text
+webinarname   session title (e.g. "DPDP Act: From Awareness to Compliance Readiness")
+webinardate   session date (e.g. "Tuesday, 15 December 2026")
+name          visitor's name
+emailid       visitor's email
+website       visitor's company website
+phonenumber   visitor's phone
+country       selected country            (extra, not in your sample)
+learned_from  "How did you hear about us" (extra, not in your sample)
+```
 
-### 3. Register the route
-In `src/App.tsx`:
-- Add `const SalesSync = lazy(() => import("./pages/SalesSync"));`
-- Add `<Route path="/sales-sync" element={<SalesSync />} />` above the catch-all.
+## Steps once approved
 
-### 4. SEO
-- Add `https://www.shivaami.com/sales-sync` entry to `public/sitemap.xml`.
+1. Send one real test entry through the DPDP On-Demand form, with the name "Lovable Test" and a clearly marked test email, and read your API's reply.
+2. If the API accepts it, nothing else changes. You can confirm the row in your portal and delete it.
+3. If the API rejects the two extra fields, send only the six fields from your sample and repeat the test. The Country and "How did you hear about us" fields stay on the forms either way.
+4. Tell you the result. Nothing is published; shivaami.com updates when you build and upload the new output folder.
 
-## Notes
-- Path will be `/sales-sync` as suggested in the request.
-- Page uses brand navy `#0C4594` which already matches this project's primary brand color (per project memory), so it visually fits.
-- No changes to global header, footer, navigation menus, or any existing page.
+## Technical details
+
+- Sending code: `src/lib/webinarRegistration.ts`, endpoint in `src/utils/api.ts`, used by `src/pages/RegisterWebinar.tsx` and `src/components/WatchOnDemandForm.tsx`.
+- Preflight check returned HTTP 200 with `access-control-allow-origin: *` and `content-type` allowed for POST.
+- A failed reply keeps the visitor's details in the form and lets them retry; the recording link appears only after a successful reply.
