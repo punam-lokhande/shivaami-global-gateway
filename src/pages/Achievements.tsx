@@ -19,7 +19,7 @@ import etEdgeBestOrganisations2026 from '@/assets/awards/ET-Edge-The-Best-Organi
 import geminiWhisperer2026 from '@/assets/awards/gemini-whisperer-2026-award.jpg';
 import googleCloudDistinguishedPartner2026 from '@/assets/awards/google-cloud-distinguished-partner-2026.jpg';
 import channelAccelerator2026 from '@/assets/awards/SME_Channel_Accelerator_Award_Trophy.png';
-import googleCloudCAP2026 from '@/assets/awards/Google_Cloud_2026_Crystal_Award.png';
+import googleCloudCAP2026 from '@/assets/awards/Google-Cloud-2026-Crystal-Award.jpg';
 
 
 
